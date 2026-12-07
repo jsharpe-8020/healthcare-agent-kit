@@ -29,6 +29,10 @@ python3 scripts/check_kit.py
 2. **CI Drift Lock:** `manifest.json` pins SHA-256 hashes of the TLA+ spec, config, buggy spec, and `engine.py`. Modifying engine logic without re-verifying the spec fails `drift_check.py` with exit code 1.
 3. **Live SQLite trace replay:** Every atomic compare-and-swap transition in `engine.py` writes an HL7-style Outbox row (`correlation_id`, `idempotency_key`, `producer`, `actor_identity`, `phi_class`, `payload_sha256`) in the same transaction. `trace_checker.py` replays live writes against the formal spec and runs a negative tamper oracle.
 
+## Automated CI
+
+GitHub Actions (`.github/workflows/verify-kit.yml`) runs `python3 scripts/check_kit.py` across Python 3.10 and 3.12 on every push and pull request.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
