@@ -16,7 +16,7 @@ Every change enters Git as a pull request, passes `terraform fmt -check`, `terra
 
 ## Running locally (sandbox first)
 
-`terraform` is not currently installed on this Mac (`command -v terraform` returned missing). Install Terraform >= 1.11, then test against a disposable sandbox organization:
+Install Terraform >= 1.11, then test against a disposable sandbox organization:
 
 ```bash
 # Install Terraform (choose one)

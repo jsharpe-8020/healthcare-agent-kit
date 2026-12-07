@@ -79,8 +79,16 @@ def main() -> int:
         engine_path.write_text(engine_path.read_text(encoding="utf-8") + "\n# tamper\n", encoding="utf-8")
         r_neg = subprocess.run([sys.executable, str(tmp_tla / "drift_check.py")], capture_output=True, text=True)
         drift_caught = (r_neg.returncode == 1) and ("DRIFT LOCK FAILED" in r_neg.stdout)
-        print(f"[3/4] Prior-Auth Drift Lock tamper negative oracle: {'PASS (caught)' if drift_caught else 'FAIL'}")
-        if not drift_caught:
+
+        tmp_empty = Path(td) / "prior-auth-tla-empty"
+        shutil.copytree(KIT / "prior-auth-tla", tmp_empty)
+        (tmp_empty / "manifest.json").write_text('{"spec": "PriorAuth.tla", "modeled_files": {}}\n', encoding="utf-8")
+        r_empty = subprocess.run([sys.executable, str(tmp_empty / "drift_check.py")], capture_output=True, text=True)
+        empty_caught = (r_empty.returncode == 1) and ("DRIFT LOCK FAILED" in r_empty.stdout)
+
+        ok_neg = drift_caught and empty_caught
+        print(f"[3/4] Prior-Auth Drift Lock negative oracles (tamper + empty manifest): {'PASS (caught)' if ok_neg else 'FAIL'}")
+        if not ok_neg:
             failures += 1
 
     r = subprocess.run([sys.executable, str(KIT / "prior-auth-tla/trace_checker.py")], capture_output=True, text=True)

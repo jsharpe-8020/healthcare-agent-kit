@@ -40,12 +40,28 @@ def main() -> int:
         print(f"[Layer 2] FAIL: missing {MANIFEST}")
         return 1
 
-    expected = json.loads(MANIFEST.read_text(encoding="utf-8")).get("modeled_files", {})
+    expected = json.loads(MANIFEST.read_text(encoding="utf-8")).get("modeled_files")
+    if not isinstance(expected, dict):
+        print("[Layer 2] DRIFT LOCK FAILED — manifest.json missing modeled_files object")
+        return 1
+
+    missing_tracked = [name for name in TRACKED_FILES if name not in expected]
+    if missing_tracked:
+        print(
+            "[Layer 2] DRIFT LOCK FAILED — manifest.json missing required tracked file(s): "
+            + ", ".join(missing_tracked)
+        )
+        return 1
+
     drifted = []
     for name, exp_hash in expected.items():
-        cur_hash = sha256_file(ROOT / name)
+        target = ROOT / name
+        if not target.is_file():
+            drifted.append((name, str(exp_hash)[:12], "MISSING"))
+            continue
+        cur_hash = sha256_file(target)
         if cur_hash != exp_hash:
-            drifted.append((name, exp_hash[:12], cur_hash[:12]))
+            drifted.append((name, str(exp_hash)[:12], cur_hash[:12]))
 
     if drifted:
         print("[Layer 2] DRIFT LOCK FAILED — modeled files changed without spec re-verification:")
