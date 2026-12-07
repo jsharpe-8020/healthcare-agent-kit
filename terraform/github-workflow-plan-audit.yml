@@ -1,0 +1,44 @@
+name: Anthropic Agent Control-Plane Plan Audit
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan-audit:
+    name: Validate & Plan (No Auto-Apply)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        stage: [stage1-workspace, stage2-agents]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.11.4"
+
+      - name: Format check
+        working-directory: terraform/${{ matrix.stage }}
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend for PR validation)
+        working-directory: terraform/${{ matrix.stage }}
+        run: terraform init -backend=false
+
+      - name: Validate
+        working-directory: terraform/${{ matrix.stage }}
+        run: terraform validate
+
+      - name: Plan (only when read-only credentials exist in protected environment)
+        if: ${{ vars.ENABLE_SANDBOX_PLAN == 'true' }}
+        working-directory: terraform/${{ matrix.stage }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_SANDBOX_API_KEY }}
+          TF_VAR_organization_id: ${{ secrets.ANTHROPIC_ORG_ID }}
+        run: terraform plan -no-color -out=tfplan.binary

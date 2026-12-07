@@ -1,0 +1,9 @@
+{
+  "spec": "PriorAuth.tla",
+  "modeled_files": {
+    "PriorAuth.tla": "ba3ff09b3e73999dbb9ea7e3fcc884130cac7608deece137bea8a1e273e941f8",
+    "PriorAuth.cfg": "5d4dfbb15632f79912ea41a9eed92055e94faf51b5c2fc35ff015e4cfccec204",
+    "PriorAuthBuggy.tla": "4e2ef54e691edf9da46cedb6d06ea01a320b6408232d28f4ca3d900a2d037a6f",
+    "engine.py": "12fc182f1368a3ecf2d01676d897296354acd36af5ad1796674f30561341d45a"
+  }
+}
