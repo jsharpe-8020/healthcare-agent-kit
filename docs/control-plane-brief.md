@@ -17,7 +17,7 @@ Many healthcare systems already run under an AWS BAA. Knowing both control plane
 | **Enterprise Data Graph** | **AWS Context** (shared business glossary/graph over S3, Glue, Redshift, Aurora, DynamoDB, Salesforce, Confluence) | GA | MCP / Context connectors + custom domain registries | GA | Solves metric-definition drift (e.g., clinical vs. revenue-cycle definitions of "discharged"). |
 | **Model & Formal Checks** | **Amazon Ergo** (open-weights coding/agent model, ZDR) + **Project C2** (automated reasoning bug finder) | Announced / Preview | Claude models + custom TLA+/TLC / Lean / mutation checks | Available | Treat AWS sponsored claims carefully; verify HIPAA eligibility per region/service before committing. |
 
-### Interview Soundbite (30 seconds)
+### Executive Summary (30 seconds)
 > *"In regulated healthcare, prompts aren't a control plane. Whether a hospital runs on AWS (AgentCore + IAM for Agents + Greenlight) or Anthropic (Managed Agents + Terraform workspaces/vaults), three invariants stay the same: every agent gets a scoped non-human identity, every config or prompt change passes a reviewed `plan` diff in Git, and every irreversible action — like submitting a prior auth or touching PHI — is gated outside the model."*
 
 ---
@@ -64,7 +64,7 @@ Multi-agent workflows turn into an un-auditable black box within six months unle
 *Core distributed-systems, event-driven architecture, formal verification, and eval engineering terms for regulated agent deployments.*
 
 ### Correctness & Concurrency
-1. **Idempotency** — Running the same action twice produces the same state as once (critical for claim submissions, job applications, webhook retries).
+1. **Idempotency** — Running the same action twice produces the same state as once (critical for claim submissions, prior-auth retries, and webhook delivery).
 2. **Invariant** — A rule that must hold in *every* reachable state (e.g., "no claim is submitted without an approved prior auth").
 3. **Atomicity (Compare-and-Swap / CAS)** — A state check and state write succeed or fail together, preventing TOCTOU double-submit races.
 4. **Linearizability** — Concurrent operations appear to take effect instantaneously in a single real-time order.
