@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-kit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify-kit:
     name: Python ${{ matrix.python-version }} 4-Gate Kit Check
